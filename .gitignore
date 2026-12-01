@@ -1,6 +1,8 @@
 
-# Python virtual environment
+# Python virtual environments
 .venv/
+venv/
+env/
 
 # Python cache
 __pycache__/
@@ -9,7 +11,15 @@ __pycache__/
 # Jupyter temporary files
 .ipynb_checkpoints/
 
-# Editor and operating system files
+# IDE and editor files
 .vscode/
+.idea/
+
+# IDEditor and operating system files
 .DS_Store
 Thumbs.db
+
+#temporary files
+
+*.temp
+*.log
