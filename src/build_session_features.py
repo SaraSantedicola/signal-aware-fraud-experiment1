@@ -58,10 +58,15 @@ baseline_amount_stats = (
     )
 )
 
-baseline_type_counts = pd.crosstab(
-    baseline_transactions["account_id"],
-    baseline_transactions["transaction_type"],
-    normalize="index"
+TRANSACTION_TYPES = ["payment", "transfer", "purchase"]
+
+baseline_type_counts = (
+    pd.crosstab(
+        baseline_transactions["account_id"],
+        baseline_transactions["transaction_type"],
+        normalize="index"
+    )
+    .reindex(columns=TRANSACTION_TYPES, fill_value=0)
 )
 
 baseline_type_counts.columns = [
@@ -197,14 +202,14 @@ for session_id in session_ids:
         baseline_std = baseline_stats["baseline_amount_std"]
 
         if pd.notna(baseline_std) and baseline_std > 0:
-            amount_mean_zscore = (
+            amount_mean_deviation_baseline_sd = (
                 amount_mean - baseline_mean
             ) / baseline_std
         else:
-            amount_mean_zscore = np.nan
+            amount_mean_deviation_baseline_sd = np.nan
 
     else:
-        amount_mean_zscore = np.nan
+        amount_mean_deviation_baseline_sd = np.nan
 
     transaction_type_shares = (
         tx["transaction_type"].value_counts(normalize=True)
@@ -246,20 +251,22 @@ for session_id in session_ids:
     )
 
     beneficiary_additions = act.loc[
-        act["activity_type"] == "beneficiary_add", "target_id"
-    ].dropna()
+        act["activity_type"] == "beneficiary_add", 
+        ["timestamp", "target_id"]
+    ].dropna(subset=["target_id"])
 
-    transfer_counterparties = set(
-        tx.loc[
-            tx["transaction_type"] == "transfer",
-            "counterparty_id"
-        ].dropna()
-    )
+    transfer_events = tx.loc[
+        tx["transaction_type"] == "transfer",
+        ["timestamp", "counterparty_id"]
+    ].dropna(subset=["counterparty_id"])
 
-    beneficiary_transfer_match = (
-        bool(set(beneficiary_additions) & transfer_counterparties)
-        if len(beneficiary_additions) and len(transfer_counterparties)
-        else False
+
+    beneficiary_add_before_transfer_match = any(
+        (
+            (beneficiary_additions["target_id"] == transfer["counterparty_id"])
+            & (beneficiary_additions["timestamp"] < transfer["timestamp"])
+        ).any()
+        for _, transfer in transfer_events.iterrows()
     )
 
     # --------------------------------------------------------
@@ -355,13 +362,13 @@ for session_id in session_ids:
         "amount_std": amount_std,
         "amount_min": amount_min,
         "amount_max": amount_max,
-        "amount_mean_baseline_zscore": amount_mean_zscore,
+        "amount_mean_deviation_baseline_sd": amount_mean_deviation_baseline_sd,
         "transaction_type_mean_absolute_deviation": type_deviation,
 
         # Structural
         "distinct_counterparty_count": len(counterparties),
         "new_counterparty_count": len(new_counterparties),
-        "beneficiary_transfer_match": beneficiary_transfer_match,
+        "beneficiary_add_before_transfer_match": beneficiary_add_before_transfer_match,
 
         # Contextual
         **context_novelty,
