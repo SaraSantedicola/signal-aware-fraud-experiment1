@@ -74,6 +74,24 @@ baseline_type_counts.columns = [
     for column in baseline_type_counts.columns
 ]
 
+# Baseline maximum transaction count in rolling 10-minute windows
+baseline_max_transactions_10min = {}
+
+for account_id, account_tx in baseline_transactions.groupby("account_id"):
+
+    account_tx = account_tx.sort_values("timestamp").copy()
+
+    rolling_counts = (
+        account_tx
+        .set_index("timestamp")["transaction_id"]
+        .rolling("10min")
+        .count()
+    )
+
+    baseline_max_transactions_10min[account_id] = int(
+        rolling_counts.max()
+    )
+
 
 # ============================================================
 # 4. BUILD SESSION-LEVEL FEATURES
@@ -164,6 +182,16 @@ for session_id in session_ids:
         mean_inter_transaction_minutes = np.nan
         min_inter_transaction_minutes = np.nan
         max_transactions_10min = len(tx)
+
+    baseline_max_10min = baseline_max_transactions_10min.get(
+        account_id, np.nan
+    )
+
+    transactions_10min_excess_vs_baseline = (
+        max_transactions_10min - baseline_max_10min
+        if pd.notna(baseline_max_10min)
+        else np.nan
+    )
 
     login_times = act.loc[
         act["activity_type"] == "login", "timestamp"
@@ -354,8 +382,9 @@ for session_id in session_ids:
         "min_inter_transaction_minutes":
             min_inter_transaction_minutes,
         "max_transactions_10min": max_transactions_10min,
-        "login_to_first_transaction_minutes":
-            login_to_first_transaction_minutes,
+        "baseline_max_transactions_10min": baseline_max_10min,
+        "transactions_10min_excess_vs_baseline": transactions_10min_excess_vs_baseline,
+        "login_to_first_transaction_minutes": login_to_first_transaction_minutes,
 
         # Distributional
         "amount_mean": amount_mean,
