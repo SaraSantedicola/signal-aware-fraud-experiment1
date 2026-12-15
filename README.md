@@ -1,76 +1,82 @@
-[provisório]
-
 # Signal-Aware Fraud Detection — Synthetic Experiment
 
 ## Overview
 
-This repository contains a reproducible synthetic-data experiment supporting the methodological investigation of signal-aware fraud detection.
+This repository contains the code and experimental materials for **Experiment 1** of the study *Signal-Aware Fraud Detection: Observability Across the Adversarial Lifecycle and the Cost of Exploiting Each Signal Family*, submitted to the *Journal of the Brazilian Computer Society*.
 
-The experiment is designed to operationalize observable signal families and examine their representation within controlled synthetic financial activity and fraud scenarios.
+The study comprises two complementary experiments. Experiment 1, documented in this repository, uses a controlled synthetic environment to operationalize observable evidence and examine how selected adversarial scenarios manifest across temporal, distributional, structural and contextual signal families. Experiment 2 evaluates the contribution of operational feature groups to fraud detection and measures their extraction costs using the public IEEE-CIS and Sparkov datasets.
 
-The experiment is methodological and exploratory. It does not represent empirically observed customer behavior or establish fraud detection effectiveness.
+The complete paper materials, including both experiments, are available in the main repository: [Signal-Aware Fraud Detection](https://github.com/peotta/signal-aware-fraud-detection).
+
+The synthetic experiment is methodological and exploratory. It demonstrates how predefined behavioral properties can be represented and examined against account histories; it does not establish real-world fraud prevalence, predictive effectiveness or causal relationships.
 
 ## Signal taxonomy
 
-The experiment is organized around four signal families:
+The experiment is organized around four conceptual signal families:
 
-- Temporal
-- Distributional
-- Structural
-- Contextual
+- **Temporal:** behavioral evolution, event timing and sequences.
+- **Distributional:** deviations in frequencies, amounts and other behavioral patterns.
+- **Structural:** relationships among entities and events.
+- **Contextual:** attributes of the account, access environment and transaction circumstances.
 
-These families are analytically distinct but may overlap within a single fraud episode.
+These families are analytically distinguishable but may overlap within a single episode. Their implementation as engineered features is an explicit operationalization of selected properties, not an exhaustive representation of each family.
 
 ## Experimental setup
 
 The synthetic baseline consists of:
 
-- 100 synthetic accounts
-- 30 days of simulated activity
-- Synthetic financial transactions and non-monetary account activities
-- Synthetic counterparties, devices, locations and network attributes
+- 100 synthetic accounts observed over 30 days;
+- financial transactions and non-monetary account activities;
+- synthetic counterparties, devices, locations and network attributes;
+- account-specific baseline activity used for comparative analysis.
 
-The experiment introduces three controlled fraud scenarios:
+Three controlled adversarial scenarios are introduced during the latter portion of the observation period, while ordinary background activity continues:
 
-- **S1 — Unusual account access:** contextual and temporal evidence
-- **S2 — Beneficiary manipulation followed by transfer:** structural and temporal evidence
-- **S3 — Account-relative transaction burst:** temporal and distributional evidence
+- **S1 — Unusual account access:** access through a previously unseen device and IP address, while other contextual attributes remain familiar.
+- **S2 — Beneficiary manipulation:** beneficiary addition followed by a transfer to the same destination, providing relational and sequential evidence.
+- **S3 — Transaction burst:** concentrated transaction activity exceeding the account's historical maximum within a ten-minute window.
 
-The scenarios are injected into the latter portion of the observation period, while ordinary background activity continues.
+The scenarios are designed to examine selected forms of contextual, temporal, distributional and relational evidence. Their construction does not imply that these properties are sufficient or necessary indicators of real-world fraud.
 
-## Repository status
+## Implementation and analysis
 
-### Completed
+The experimental pipeline includes:
 
-- Synthetic baseline generation
-- Baseline data validation
-- Controlled scenario planning
-- S1, S2 and S3 scenario injection
-- Scenario assembly
-- Event-level and episode-level ground truth
-- Cross-stream consistency validation
+- synthetic baseline generation and validation;
+- scenario planning and controlled injection;
+- assembly of transaction and account-activity streams;
+- event-level and episode-level ground truth;
+- cross-stream consistency validation;
+- session-level feature engineering;
+- comparative analysis of injected episodes and baseline behavior.
 
-### In progress
-
-- Interpretable session-level feature engineering
-- Operationalization of the signal families
-- Exploratory analysis of injected episodes and baseline behavior
+The session-level analysis examines the observable attributes associated with each injected scenario in relation to the corresponding account history.
 
 ## Reproducibility
 
-The experiment uses fixed random seeds and configurable generation parameters.
+The experiment uses fixed random seeds and configurable generation parameters. Baseline generation, scenario injection and assembled outputs are maintained as separate artifacts to support inspection of the experimental stages.
 
-Baseline data, scenario injection and assembled outputs are maintained as separate artifacts.
+See the configuration files, source scripts and data documentation for implementation details and execution requirements.
 
 ## Limitations
 
-All data and fraud labels are synthetic and generated by experimental design. Scenario construction does not establish empirical fraud prevalence, behavioral realism, predictive performance or causal relationships.
+All data and fraud labels are synthetic and generated by experimental design. The experiment uses a fixed configuration, three predefined scenarios and a limited number of injected episodes. Its results support descriptive examination of the implemented scenarios, but do not establish statistical generalizability, empirical fraud prevalence, behavioral realism, predictive performance or causal relationships.
 
-The experiment is intended to support methodological demonstration and exploratory analysis.
+The experiment does not reproduce complete adversarial trajectories across all stages of the proposed lifecycle, nor does it measure energy consumption or production-scale infrastructure requirements.
 
 ## Project structure
 
-- `config/` — experiment configuration
+- `config/` — experiment configuration and generation parameters
+- `data/` — synthetic baseline data
+- `docs/` — data and feature documentation
+- `results/` — scenario plans, ground truth, assembled datasets and analysis outputs
+- `src/` — generation, validation, injection, feature engineering and analysis scripts
+
+## License
+
+This repository is released under the [MIT License](LICENSE).
+
+Copyright (c) 2026 Sara Santedicola Ribeiro and Laerte Peotta de Melo.
 - `data/` — synthetic baseline data
 - `docs/` — data documentation
 - `results/` — scenario plans, ground truth and assembled datasets
