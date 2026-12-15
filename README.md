@@ -74,7 +74,7 @@ The experiment does not reproduce complete adversarial trajectories across all s
 
 ## License
 
-This repository is released under the [MIT License](LICENSE).
+This repository is released under the [MIT License](LICENSE.txt).
 
 Copyright (c) 2026 Sara Santedicola Ribeiro and Laerte Peotta de Melo.
 - `data/` — synthetic baseline data
